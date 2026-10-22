@@ -274,15 +274,26 @@ function pintarGrid(contenedor, mapaAsistencias) {
     }
     todosLosPerfiles.forEach(perfil => {
         const foto = mapaAsistencias[perfil.id];
+
+        const wrap = document.createElement('div');
+        wrap.className = 'casilla-wrap';
+
         const casilla = document.createElement('div');
         casilla.className = 'casilla' + (foto ? ' hecho' : '');
         if (foto) {
             casilla.innerHTML = `<img src="${foto}" alt="${perfil.nombre}">`;
             casilla.onclick = () => abrirLightbox(foto);
         } else {
-            casilla.innerHTML = `<span class="nombre-casilla">${perfil.nombre}</span>`;
+            casilla.innerHTML = `<span class="inicial-casilla">${perfil.nombre.charAt(0).toUpperCase()}</span>`;
         }
-        contenedor.appendChild(casilla);
+
+        const nombre = document.createElement('span');
+        nombre.className = 'nombre-debajo';
+        nombre.textContent = perfil.nombre;
+
+        wrap.appendChild(casilla);
+        wrap.appendChild(nombre);
+        contenedor.appendChild(wrap);
     });
 }
 
@@ -468,7 +479,7 @@ async function pintarStatsMes() {
     ranking.forEach(r => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span>${r.nombre}</span><span>${r.total} ${r.total === 1 ? 'día' : 'días'}</span>`;
+        fila.innerHTML = `<span class="ranking-nombre">${r.nombre}</span><span class="ranking-dias">${r.total} ${r.total === 1 ? 'día' : 'días'}</span>`;
         contenedor.appendChild(fila);
     });
 
@@ -477,7 +488,8 @@ async function pintarStatsMes() {
     chartInstancia = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ranking.map(r => r.nombre),
+            // Primer nombre solo, para que no se amontonen los textos bajo cada barra
+            labels: ranking.map(r => r.nombre.split(' ')[0]),
             datasets: [{
                 label: 'Días este mes',
                 data: ranking.map(r => r.total),
@@ -487,9 +499,13 @@ async function pintarStatsMes() {
         },
         options: {
             responsive: true,
+            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { ticks: { color: '#ccc' }, grid: { color: '#2a2a2a' } },
+                x: {
+                    ticks: { color: '#ccc', autoSkip: false, maxRotation: 45, minRotation: 0 },
+                    grid: { color: '#2a2a2a' }
+                },
                 y: { beginAtZero: true, ticks: { color: '#ccc', stepSize: 1 }, grid: { color: '#2a2a2a' } }
             }
         }
@@ -528,7 +544,7 @@ async function pintarPendientes() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span>${p.nombre}</span>`;
+        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
         const btn = document.createElement('button');
         btn.textContent = "Aprobar ✅";
         btn.className = 'btn-small btn-aprobar';
@@ -568,7 +584,7 @@ async function pintarMiembros() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span>${p.nombre}</span>`;
+        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
         const btn = document.createElement('button');
         btn.textContent = "Eliminar 🗑️";
         btn.className = 'btn-small btn-eliminar';
@@ -618,7 +634,7 @@ async function pintarEliminados() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span>${p.nombre}</span>`;
+        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
         const btn = document.createElement('button');
         btn.textContent = "Restaurar ↩️";
         btn.className = 'btn-small btn-aprobar';
