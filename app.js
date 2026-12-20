@@ -342,6 +342,9 @@ function pintarGrid(contenedor, mapaAsistencias) {
             const imagen = document.createElement('img');
             imagen.src = foto;
             imagen.alt = perfil.nombre;
+            imagen.loading = 'lazy';
+            imagen.decoding = 'async';
+            imagen.referrerPolicy = 'no-referrer';
             imagen.onerror = () => {
                 casilla.classList.remove('hecho');
                 casilla.onclick = null;
