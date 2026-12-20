@@ -45,6 +45,10 @@ REVOKE ALL ON FUNCTION private.is_approved_group_member() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION private.is_group_leader() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.is_approved_group_member() TO authenticated;
 
+-- Remove legacy helper functions from the exposed public schema.
+DROP FUNCTION IF EXISTS public.is_group_leader();
+DROP FUNCTION IF EXISTS public.is_approved_group_member();
+
 DROP POLICY IF EXISTS perfiles_select_todos ON public.perfiles;
 DROP POLICY IF EXISTS perfiles_select_group_members ON public.perfiles;
 CREATE POLICY perfiles_select_group_members
