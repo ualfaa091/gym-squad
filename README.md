@@ -92,12 +92,17 @@ This does not make the entire application available offline. Authentication, dat
 ```text
 gym-squad/
 ├── app.js          # Application logic and Supabase integration
+├── utils.js        # Shared date and photo-path utilities
 ├── index.html      # Main application interface
 ├── style.css       # Layout and visual styles
 ├── sw.js           # Service worker and application-shell caching
 ├── manifest.json   # PWA metadata
 ├── icon-192.png    # PWA icon
 ├── icon-512.png    # PWA icon
+├── tests/          # Automated unit tests
+│   └── utils.test.js
+├── .github/workflows/ci.yml # Continuous integration checks
+├── package.json    # Test and syntax-check scripts
 ├── README.md       # Project documentation
 └── LICENSE         # Project license
 ```
@@ -126,3 +131,18 @@ Supabase is managed separately from the GitHub Pages deployment. Changes to data
 - Signed photo URLs are temporary and are generated when attendance views are loaded.
 - Camera availability depends on the browser, device permissions, and a secure browsing context.
 - The application is intended for a small, private group and has not been presented as a general-purpose fitness service.
+
+## Tests and code checks
+
+The project uses Node.js built-in test runner, so no third-party test framework is required for the current unit tests.
+
+Run the checks locally:
+
+```bash
+npm test
+npm run check
+```
+
+The current unit tests cover the shared date-range and photo-path utilities. GitHub Actions runs the syntax checks and unit tests on pushes to `main` and on pull requests.
+
+These checks do not replace browser-level testing of camera access, Supabase authentication, database permissions, or private photo delivery. Those flows should also be verified in a real browser with test accounts.
