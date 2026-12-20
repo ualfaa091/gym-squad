@@ -189,10 +189,7 @@ async function tomarFoto() {
                 .from('asistencias')
                 .insert([{ perfil_id: user.id, foto_url: nombreArchivo }]);
 
-            if (dbError) {
-                await sb.storage.from('fotos-gym').remove([nombreArchivo]);
-                throw dbError;
-            }
+            if (dbError) throw dbError;
 
             alert("¡Día superado! Fichaje guardado correctamente 💪");
             cerrarCamara();
