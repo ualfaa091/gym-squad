@@ -236,26 +236,7 @@ async function cargarPerfiles() {
     if (!error) todosLosPerfiles = data;
 }
 
-function rangoDelDia(fecha) {
-    const inicio = new Date(fecha);
-    inicio.setHours(0, 0, 0, 0);
-    const fin = new Date(fecha);
-    fin.setHours(23, 59, 59, 999);
-    return { inicio: inicio.toISOString(), fin: fin.toISOString() };
-}
-
-// Convierte tanto las referencias antiguas (URL pública) como las nuevas (ruta)
- // al formato de ruta que necesita Supabase Storage.
-function obtenerRutaFoto(referencia) {
-    if (!referencia) return null;
-
-    const prefijo = `${supabaseUrl}/storage/v1/object/public/fotos-gym/`;
-    if (referencia.startsWith(prefijo)) {
-        return referencia.slice(prefijo.length);
-    }
-
-    return referencia;
-}
+const { rangoDelDia, obtenerRutaFoto } = window.GymSquadUtils;
 
 async function cargarAsistenciasDeFecha(fecha) {
     const { inicio, fin } = rangoDelDia(fecha);
@@ -273,7 +254,7 @@ async function cargarAsistenciasDeFecha(fecha) {
     const asistencias = data.filter(a => a.foto_url);
     if (asistencias.length === 0) return {};
 
-    const rutas = asistencias.map(a => obtenerRutaFoto(a.foto_url));
+    const rutas = asistencias.map(a => obtenerRutaFoto(a.foto_url, supabaseUrl));
     const { data: firmadas, error: errorFirmas } = await sb.storage
         .from('fotos-gym')
         .createSignedUrls(rutas, 3600);
