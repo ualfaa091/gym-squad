@@ -110,7 +110,16 @@ async function entrarConSesion(session) {
 }
 
 async function cerrarSesion() {
-    await sb.auth.signOut();
+    const { error } = await sb.auth.signOut();
+    if (error) {
+        alert("No se pudo cerrar la sesión: " + error.message);
+        return;
+    }
+
+    cerrarCamara();
+    miPerfilId = null;
+    esLider = false;
+    todosLosPerfiles = [];
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById('pending-screen').classList.add('hidden');
     bottomNav.classList.add('hidden');
@@ -186,6 +195,13 @@ async function tomarFoto() {
     btnCapturar.innerText = "Subiendo foto... ⏳";
     btnCapturar.disabled = true;
 
+    if (!streamActual || !video.videoWidth || !video.videoHeight) {
+        alert("La cámara todavía no está preparada. Espera un momento e inténtalo de nuevo.");
+        btnCapturar.disabled = false;
+        btnCapturar.innerText = "Tomar Foto";
+        return;
+    }
+
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     const contexto = canvas.getContext('2d');
@@ -193,6 +209,7 @@ async function tomarFoto() {
 
     canvas.toBlob(async (blob) => {
         try {
+            if (!blob) throw new Error("No se pudo procesar la fotografía.");
             const { data: { user } } = await sb.auth.getUser();
             if (!user) throw new Error("No has iniciado sesión");
 
@@ -208,7 +225,17 @@ async function tomarFoto() {
                 .from('asistencias')
                 .insert([{ perfil_id: user.id, foto_url: nombreArchivo }]);
 
-            if (dbError) throw dbError;
+            if (dbError) {
+                const { error: cleanupError } = await sb.storage
+                    .from('fotos-gym')
+                    .remove([nombreArchivo]);
+
+                if (cleanupError) {
+                    console.error('No se pudo limpiar la foto tras fallar el fichaje:', cleanupError);
+                }
+
+                throw dbError;
+            }
 
             alert("¡Día superado! Fichaje guardado correctamente 💪");
             cerrarCamara();
@@ -225,6 +252,11 @@ async function tomarFoto() {
 
 // 5. NAVEGACIÓN ENTRE PESTAÑAS
 async function cambiarPestana(tab) {
+    if (tab === 'admin' && !esLider) {
+        alert("No tienes permisos para acceder a la administración.");
+        return;
+    }
+
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(tab + '-screen').classList.remove('hidden');
     document.querySelectorAll('#bottom-nav button').forEach(b => {
