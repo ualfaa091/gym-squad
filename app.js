@@ -278,17 +278,48 @@ async function cargarAsistenciasDeFecha(fecha) {
         .from('fotos-gym')
         .createSignedUrls(rutas, 3600);
 
-    if (errorFirmas) {
-        console.error(errorFirmas);
+    if (errorFirmas || !firmadas) {
+        console.error('No se pudieron generar las URLs firmadas:', errorFirmas);
         return {};
     }
 
     const mapa = {};
-    firmadas.forEach((foto, index) => {
-        if (foto.signedUrl) {
-            mapa[asistencias[index].perfil_id] = foto.signedUrl;
+
+    // Supabase can return an individual error for a file even when the
+    // batch request itself succeeds. Retry those files individually.
+    for (let index = 0; index < asistencias.length; index++) {
+        const resultado = firmadas[index];
+        let urlFirmada = resultado?.signedUrl;
+
+        if (!urlFirmada) {
+            if (resultado?.error) {
+                console.error(
+                    'No se pudo firmar la foto:',
+                    rutas[index],
+                    resultado.error
+                );
+            }
+
+            const { data: firmaIndividual, error: errorIndividual } = await sb.storage
+                .from('fotos-gym')
+                .createSignedUrl(rutas[index], 3600);
+
+            if (errorIndividual) {
+                console.error(
+                    'Falló también el intento individual:',
+                    rutas[index],
+                    errorIndividual
+                );
+                continue;
+            }
+
+            urlFirmada = firmaIndividual?.signedUrl;
         }
-    });
+
+        if (urlFirmada) {
+            mapa[asistencias[index].perfil_id] = urlFirmada;
+        }
+    }
 
     return mapa;
 }
