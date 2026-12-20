@@ -395,3 +395,55 @@ header h2 { margin-bottom: 0; }
     color: #fff;
     font-weight: bold;
 }
+
+
+/* Keyboard accessibility and small-screen usability */
+:focus-visible {
+    outline: 2px solid #8bdc91;
+    outline-offset: 3px;
+}
+
+input {
+    font-size: 16px;
+}
+
+button {
+    touch-action: manipulation;
+    transition: filter 120ms ease, transform 120ms ease;
+}
+
+button:hover {
+    filter: brightness(1.08);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+@media (min-width: 600px) {
+    .screen {
+        max-width: 460px;
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .grid-fichajes {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+#bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+}
