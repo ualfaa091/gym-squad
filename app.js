@@ -320,10 +320,25 @@ function pintarGrid(contenedor, mapaAsistencias) {
         const casilla = document.createElement('div');
         casilla.className = 'casilla' + (foto ? ' hecho' : '');
         if (foto) {
-            casilla.innerHTML = `<img src="${foto}" alt="${perfil.nombre}">`;
+            const imagen = document.createElement('img');
+            imagen.src = foto;
+            imagen.alt = perfil.nombre;
+            imagen.onerror = () => {
+                casilla.classList.remove('hecho');
+                casilla.onclick = null;
+                casilla.replaceChildren();
+                const inicial = document.createElement('span');
+                inicial.className = 'inicial-casilla';
+                inicial.textContent = perfil.nombre.charAt(0).toUpperCase();
+                casilla.appendChild(inicial);
+            };
+            casilla.appendChild(imagen);
             casilla.onclick = () => abrirLightbox(foto);
         } else {
-            casilla.innerHTML = `<span class="inicial-casilla">${perfil.nombre.charAt(0).toUpperCase()}</span>`;
+            const inicial = document.createElement('span');
+            inicial.className = 'inicial-casilla';
+            inicial.textContent = perfil.nombre.charAt(0).toUpperCase();
+            casilla.appendChild(inicial);
         }
 
         const nombre = document.createElement('span');
@@ -518,7 +533,13 @@ async function pintarStatsMes() {
     ranking.forEach(r => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span class="ranking-nombre">${r.nombre}</span><span class="ranking-dias">${r.total} ${r.total === 1 ? 'día' : 'días'}</span>`;
+        const nombre = document.createElement('span');
+        nombre.className = 'ranking-nombre';
+        nombre.textContent = r.nombre;
+        const dias = document.createElement('span');
+        dias.className = 'ranking-dias';
+        dias.textContent = `${r.total} ${r.total === 1 ? 'día' : 'días'}`;
+        fila.append(nombre, dias);
         contenedor.appendChild(fila);
     });
 
@@ -583,7 +604,10 @@ async function pintarPendientes() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
+        const nombre = document.createElement('span');
+        nombre.className = 'ranking-nombre';
+        nombre.textContent = p.nombre;
+        fila.appendChild(nombre);
         const btn = document.createElement('button');
         btn.textContent = "Aprobar ✅";
         btn.className = 'btn-small btn-aprobar';
@@ -623,7 +647,10 @@ async function pintarMiembros() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
+        const nombre = document.createElement('span');
+        nombre.className = 'ranking-nombre';
+        nombre.textContent = p.nombre;
+        fila.appendChild(nombre);
         const btn = document.createElement('button');
         btn.textContent = "Eliminar 🗑️";
         btn.className = 'btn-small btn-eliminar';
@@ -673,7 +700,10 @@ async function pintarEliminados() {
     data.forEach(p => {
         const fila = document.createElement('div');
         fila.className = 'ranking-fila';
-        fila.innerHTML = `<span class="ranking-nombre">${p.nombre}</span>`;
+        const nombre = document.createElement('span');
+        nombre.className = 'ranking-nombre';
+        nombre.textContent = p.nombre;
+        fila.appendChild(nombre);
         const btn = document.createElement('button');
         btn.textContent = "Restaurar ↩️";
         btn.className = 'btn-small btn-aprobar';
