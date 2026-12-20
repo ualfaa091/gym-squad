@@ -185,15 +185,14 @@ async function tomarFoto() {
 
             if (uploadError) throw uploadError;
 
-            const { data: { publicUrl } } = sb.storage
-                .from('fotos-gym')
-                .getPublicUrl(nombreArchivo);
-
             const { error: dbError } = await sb
                 .from('asistencias')
-                .insert([{ perfil_id: user.id, foto_url: publicUrl }]);
+                .insert([{ perfil_id: user.id, foto_url: nombreArchivo }]);
 
-            if (dbError) throw dbError;
+            if (dbError) {
+                await sb.storage.from('fotos-gym').remove([nombreArchivo]);
+                throw dbError;
+            }
 
             alert("¡Día superado! Fichaje guardado correctamente 💪");
             cerrarCamara();
@@ -248,6 +247,19 @@ function rangoDelDia(fecha) {
     return { inicio: inicio.toISOString(), fin: fin.toISOString() };
 }
 
+// Convierte tanto las referencias antiguas (URL pública) como las nuevas (ruta)
+ // al formato de ruta que necesita Supabase Storage.
+function obtenerRutaFoto(referencia) {
+    if (!referencia) return null;
+
+    const prefijo = `${supabaseUrl}/storage/v1/object/public/fotos-gym/`;
+    if (referencia.startsWith(prefijo)) {
+        return referencia.slice(prefijo.length);
+    }
+
+    return referencia;
+}
+
 async function cargarAsistenciasDeFecha(fecha) {
     const { inicio, fin } = rangoDelDia(fecha);
     const { data, error } = await sb
@@ -261,8 +273,26 @@ async function cargarAsistenciasDeFecha(fecha) {
         return {};
     }
 
+    const asistencias = data.filter(a => a.foto_url);
+    if (asistencias.length === 0) return {};
+
+    const rutas = asistencias.map(a => obtenerRutaFoto(a.foto_url));
+    const { data: firmadas, error: errorFirmas } = await sb.storage
+        .from('fotos-gym')
+        .createSignedUrls(rutas, 3600);
+
+    if (errorFirmas) {
+        console.error(errorFirmas);
+        return {};
+    }
+
     const mapa = {};
-    data.forEach(a => { mapa[a.perfil_id] = a.foto_url; });
+    firmadas.forEach((foto, index) => {
+        if (foto.signedUrl) {
+            mapa[asistencias[index].perfil_id] = foto.signedUrl;
+        }
+    });
+
     return mapa;
 }
 
