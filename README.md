@@ -30,6 +30,27 @@ The project is designed for a closed group rather than as a public fitness platf
 | Hosting | GitHub Pages |
 | PWA support | Web App Manifest and Service Worker |
 
+## Architecture overview
+
+```mermaid
+flowchart TD
+    Member[Group member]
+    Browser[Browser / installed PWA]
+    Static[GitHub Pages<br/>HTML, CSS and JavaScript]
+    Auth[Supabase Auth]
+    DB[(Supabase PostgreSQL<br/>RLS-protected tables)]
+    Storage[(Private Supabase Storage<br/>Signed photo URLs)]
+    Member --> Browser
+    Browser --> Static
+    Static --> Auth
+    Static --> DB
+    Static --> Storage
+    DB -->|Attendance metadata| Static
+    Storage -->|Temporary signed image URLs| Static
+```
+
+The browser communicates directly with Supabase. GitHub Pages serves the static application files; it is not an application backend.
+
 ## How it works
 
 The application is a static frontend. It communicates directly with Supabase through the Supabase JavaScript client; there is no separate application server in this repository.
