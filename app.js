@@ -140,14 +140,33 @@ async function iniciarStream() {
     }
 }
 
+async function yaHeFichadoHoy() {
+    const { inicio, fin } = rangoDelDia(new Date());
+    const { data, error } = await sb
+        .from('asistencias')
+        .select('id')
+        .eq('perfil_id', miPerfilId)
+        .gte('creado_en', inicio)
+        .lte('creado_en', fin)
+        .limit(1);
+
+    if (error) throw error;
+    return data.length > 0;
+}
+
 async function abrirCamara() {
-    const mapaHoy = await cargarAsistenciasDeFecha(new Date());
-    if (mapaHoy[miPerfilId]) {
-        alert("Ya fichaste hoy. Solo se admite un fichaje al día.");
-        return;
+    try {
+        if (await yaHeFichadoHoy()) {
+            alert("Ya fichaste hoy. Solo se admite un fichaje al día.");
+            return;
+        }
+
+        cameraModal.classList.remove('hidden');
+        await iniciarStream();
+    } catch (error) {
+        console.error('No se pudo comprobar el fichaje diario:', error);
+        alert("No se pudo comprobar si ya has fichado. Inténtalo de nuevo.");
     }
-    cameraModal.classList.remove('hidden');
-    await iniciarStream();
 }
 
 async function voltearCamara() {
