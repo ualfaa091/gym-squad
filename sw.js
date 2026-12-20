@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gym-squad-v11';
+const CACHE_NAME = 'gym-squad-v12';
 const APP_SHELL = [
   './',
   'index.html',
   'app.js',
+  'utils.js',
   'style.css',
   'manifest.json',
   'icon-192.png',
