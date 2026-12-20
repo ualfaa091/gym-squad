@@ -77,7 +77,17 @@ Attendance photos are stored in the `fotos-gym` Supabase Storage bucket.
 
 The bucket is private. The database stores each image's object path rather than a public URL. When the application needs to display attendance photos, it requests temporary signed URLs from Supabase Storage. These URLs expire after one hour.
 
-The application uses Supabase Row Level Security (RLS) policies to control access to database records and storage operations. The policies in the Supabase project are part of the application's security configuration and should be reviewed alongside the frontend code.
+The application uses Supabase Row Level Security (RLS) policies to control access to database records and storage operations.
+
+- Public/anonymous database access to the application tables is revoked.
+- A signed-in user can create only their own basic profile. The client cannot assign approval, active status, or leader privileges during profile creation.
+- Only group leaders can approve or deactivate members. Column-level grants prevent client-side changes to the leader role.
+- Approved, active members can read group attendance and private attendance photos.
+- Attendance inserts must belong to the signed-in member.
+- Storage uploads must use a filename prefixed with the uploader's Auth user ID.
+- A database unique index enforces at most one attendance record per member and calendar day in the `Europe/Madrid` time zone.
+
+The RLS helper functions are stored in a non-exposed `private` schema and use a fixed search path. The SQL migration is kept in `supabase/migrations/` so the access-control configuration can be reviewed with the application code.
 
 ## Progressive Web App and offline behaviour
 
@@ -93,6 +103,7 @@ This does not make the entire application available offline. Authentication, dat
 gym-squad/
 ├── app.js          # Application logic and Supabase integration
 ├── utils.js        # Shared date and photo-path utilities
+├── supabase/migrations/ # Versioned database access-control changes
 ├── index.html      # Main application interface
 ├── style.css       # Layout and visual styles
 ├── sw.js           # Service worker and application-shell caching
@@ -143,6 +154,6 @@ npm test
 npm run check
 ```
 
-The current unit tests cover the shared date-range and photo-path utilities. GitHub Actions runs the syntax checks and unit tests on pushes to `main` and on pull requests.
+The current unit tests cover the shared date-range and photo-path utilities. The Supabase access-control migration is versioned in the repository; the hosted database was updated separately. GitHub Actions runs the syntax checks and unit tests on pushes to `main` and on pull requests.
 
 These checks do not replace browser-level testing of camera access, Supabase authentication, database permissions, or private photo delivery. Those flows should also be verified in a real browser with test accounts.
