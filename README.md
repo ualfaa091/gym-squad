@@ -1,6 +1,7 @@
 # Gym Squad
 ![CI](https://github.com/ualfaa091/gym-squad/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
 Gym Squad is a small group fitness tracker built as a Progressive Web App (PWA). It lets members record their daily gym attendance with a photo and see the group's activity through a shared feed, calendar, and statistics.
 
 The project is designed for a closed group rather than as a public fitness platform. The frontend is hosted as a static site, while Supabase provides authentication, the PostgreSQL database, and photo storage.
